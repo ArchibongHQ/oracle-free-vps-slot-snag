@@ -5,8 +5,10 @@
 Oracle's Always Free tier includes an Ampere A1 ARM instance (since June 2026:
 **2 OCPU / 12 GB total**, home region only). In popular regions, creating one
 usually fails with *"Out of host capacity"* — for days. This tool retries the
-launch API on a polite interval, rotating across regions, availability domains
-and images, and notifies you the second one lands.
+launch API on a polite interval, rotating across **every region you configure — by default all regions subscribed
+in your tenancy** — every availability domain and image. **Any available slot
+wins; first success stops the hunt** and notifies you. Not Frankfurt-only, not
+single-region: region-agnostic by design.
 
 Use it with Claude, Codex or any coding agent, or run it yourself — it's a
 single dependency-light Python file.
@@ -16,7 +18,7 @@ single dependency-light Python file.
 | Feature | oracle-arm-snag |
 |---|---|
 | Always-Free guard | **Default refuses** any shape/size above 2 OCPU / 12 GB / 200 GB boot. Paid sizes need *two* explicit opt-ins (config + CLI flag) |
-| Rotation | Multi-**region** × multi-AD × multi-image round-robin |
+| Rotation | **Any-slot**: all subscribed regions (default) × multi-AD × multi-image, first success wins — vs single-region grabbers |
 | Error handling | Capacity → retry · 429 → exponential backoff · auth/config → **stop immediately** · unknown → bounded |
 | Notifications | File + Telegram + Discord + generic webhook (tokens via env only) |
 | Setup | `init` wizard, `discover` (lists your ADs/subnets/images), `check-config`, `dry-run` with mock OCI |
@@ -35,7 +37,8 @@ pip install -r requirements.txt        # official OCI SDK, only needed for live 
 export OCI_TENANCY_OCID=... OCI_USER_OCID=... OCI_FINGERPRINT=...
 export OCI_PRIVATE_KEY_PATH=/path/to/oci_api_key.pem   # chmod 600
 
-python3 oracle_arm_snag.py discover --region eu-frankfurt-1   # find your OCIDs
+python3 oracle_arm_snag.py discover-all                       # every subscribed region: ADs/subnets/images
+python3 oracle_arm_snag.py discover --region eu-frankfurt-1   # or one region
 python3 oracle_arm_snag.py init                               # wizard -> config.json
 python3 oracle_arm_snag.py check-config
 python3 oracle_arm_snag.py dry-run                            # mock, no Oracle calls
@@ -43,8 +46,10 @@ python3 oracle_arm_snag.py run                                # hunt for real
 ```
 
 No Oracle account yet? Sign up at oracle.com/cloud/free — **your home region
-choice is permanent**, and Always Free resources only exist there. Pick a
-region with capacity (large regions like Frankfurt tend to free up sooner),
+choice is permanent**, and Always Free resources only exist there — so for a
+free instance, configure that home region (add more targets for PAYG/paid
+capacity hunting in any region). Pick a home region with capacity (large
+regions tend to free up sooner),
 create an API key under Profile → User Settings → API Keys, and keep the
 private key out of chat, repos and screenshots.
 

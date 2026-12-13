@@ -204,6 +204,13 @@ class OciSdkClient:
         except oci.exceptions.ServiceError as exc:
             raise OciError(exc.status, exc.code or "", exc.message or "") from None
         return {"id":resp.data.id,"lifecycle_state":resp.data.lifecycle_state}
+    def subscribed_regions(self):
+        oci=self._oci
+        cfg={"tenancy":os.environ["OCI_TENANCY_OCID"],"user":os.environ["OCI_USER_OCID"],
+             "fingerprint":os.environ["OCI_FINGERPRINT"],
+             "key_file":os.environ["OCI_PRIVATE_KEY_PATH"],"region":"us-ashburn-1"}
+        ident=oci.identity.IdentityClient(cfg)
+        return [r.region_name for r in ident.list_region_subscriptions(os.environ["OCI_TENANCY_OCID"]).data]
     def discover(self, region):
         """List ADs/compartments/subnets/images to help fill config (read-only)."""
         oci=self._oci
@@ -254,7 +261,7 @@ def status(base):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(prog="oracle-arm-snag", description=__doc__)
-    ap.add_argument("command",choices=["run","check-config","init","discover","dry-run","status","version"])
+    ap.add_argument("command",choices=["run","check-config","init","discover","discover-all","dry-run","status","version"])
     ap.add_argument("--config",default="config.json")
     ap.add_argument("--state-dir",default=".")
     ap.add_argument("--region",default="eu-frankfurt-1")
@@ -265,6 +272,13 @@ def main(argv=None):
     if args.command=="status": print(json.dumps(status(args.state_dir),indent=2)); return 0
     if args.command=="discover":
         print(json.dumps(OciSdkClient().discover(args.region),indent=2)); return 0
+    if args.command=="discover-all":
+        # Any-slot mode: template targets for EVERY region subscribed in the tenancy.
+        client=OciSdkClient(); out={}
+        for region in client.subscribed_regions():
+            try: out[region]=client.discover(region)
+            except Exception as exc: out[region]={"error":type(exc).__name__}
+        print(json.dumps(out,indent=2)); return 0
     cfg=load_config(args.config, allow_paid=args.allow_paid)
     if args.command=="check-config":
         ts=targets(cfg)
