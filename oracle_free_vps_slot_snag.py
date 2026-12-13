@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""oracle-free-vps-arm-snag: retry Oracle Cloud Always Free Ampere A1 launches until capacity appears.
+"""oracle-free-vps-slot-snag: retry Oracle Cloud Always Free Ampere A1 launches until capacity appears.
 
 Clean-room implementation. Safety first:
 - Always-Free-only by default: shape VM.Standard.A1.Flex, <=2 OCPU, <=12 GB.
@@ -122,11 +122,11 @@ def run_loop(cfg, client, base=".", sleep=time.sleep, notify=None,
     counts = {"capacity":0,"rate":0,"other":0}
     def nap(s):
         nonlocal waited; waited += s; sleep(s)
-    notify(f"oracle-free-vps-arm-snag started: {len(rotation)} target(s), every ~{interval:.0f}s, "
+    notify(f"oracle-free-vps-slot-snag started: {len(rotation)} target(s), every ~{interval:.0f}s, "
            f"{'PAID opt-in' if cfg.get('allow_paid') else 'Always Free only'}")
     while True:
         if max(clock()-start, waited) >= budget:
-            notify("oracle-free-vps-arm-snag: time budget exhausted, no capacity found. Stopped.")
+            notify("oracle-free-vps-slot-snag: time budget exhausted, no capacity found. Stopped.")
             metrics.record(event="timeout", attempts=attempt, **counts)
             return {"status":"timeout","attempts":attempt}
         t, ad, img = rotation[attempt % len(rotation)]
@@ -137,7 +137,7 @@ def run_loop(cfg, client, base=".", sleep=time.sleep, notify=None,
             kind = classify(err)
             metrics.record(event=kind, attempt=attempt, region=t["region"], ad=ad, code=err.code)
             if kind in ("auth","config"):
-                notify(f"oracle-free-vps-arm-snag: {kind.upper()} error ({err.code}). Stopped — fix config/credentials.")
+                notify(f"oracle-free-vps-slot-snag: {kind.upper()} error ({err.code}). Stopped — fix config/credentials.")
                 return {"status":f"{kind}_error","attempts":attempt,"code":err.code}
             if kind == "rate":
                 counts["rate"] += 1; rate_streak += 1
@@ -148,7 +148,7 @@ def run_loop(cfg, client, base=".", sleep=time.sleep, notify=None,
                 nap(max(5, interval+jitter())); continue
             counts["other"] += 1; errors += 1
             if errors >= MAX_CONSECUTIVE_ERRORS:
-                notify(f"oracle-free-vps-arm-snag: {errors} consecutive errors ({err.code}). Stopped for review.")
+                notify(f"oracle-free-vps-slot-snag: {errors} consecutive errors ({err.code}). Stopped for review.")
                 return {"status":"error_limit","attempts":attempt,"code":err.code}
             nap(max(5, interval+jitter())); continue
         result = {"status":"success","attempts":attempt,"instance_id":inst.get("id"),
@@ -157,7 +157,7 @@ def run_loop(cfg, client, base=".", sleep=time.sleep, notify=None,
                   "ocpus":cfg.get("ocpus",2),"memory_gb":cfg.get("memory_gb",12),"at":utcnow()}
         (base/"result.json").write_text(json.dumps(result,indent=2))
         metrics.record(event="success", attempt=attempt, region=t["region"], ad=ad)
-        notify(f"oracle-free-vps-arm-snag SUCCESS: instance {inst.get('id')} in {t['region']} ({ad}) after {attempt} attempt(s).")
+        notify(f"oracle-free-vps-slot-snag SUCCESS: instance {inst.get('id')} in {t['region']} ({ad}) after {attempt} attempt(s).")
         return result
 
 class MockClient:
@@ -193,7 +193,7 @@ class OciSdkClient:
             shape=cfg.get("shape",FREE_SHAPE),
             shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
                 ocpus=float(cfg.get("ocpus",2)), memory_in_gbs=float(cfg.get("memory_gb",12))),
-            display_name=cfg.get("display_name","oracle-free-vps-arm-snag"),
+            display_name=cfg.get("display_name","oracle-free-vps-slot-snag"),
             source_details=oci.core.models.InstanceSourceViaImageDetails(
                 image_id=img, boot_volume_size_in_gbs=int(cfg.get("boot_volume_gb",50))),
             create_vnic_details=oci.core.models.CreateVnicDetails(
@@ -230,13 +230,13 @@ def load_config(path, allow_paid=False):
     return validate_config(json.loads(Path(path).read_text()), allow_paid=allow_paid)
 
 def wizard(path):
-    print("oracle-free-vps-arm-snag config wizard (no secrets asked; credentials stay in env vars)")
+    print("oracle-free-vps-slot-snag config wizard (no secrets asked; credentials stay in env vars)")
     def ask(label, default=""):
         v=input(f"{label}{' ['+default+']' if default else ''}: ").strip()
         return v or default
     cfg={"shape":FREE_SHAPE,"ocpus":2,"memory_gb":12,"boot_volume_gb":50,
          "interval_seconds":60,"max_duration_seconds":7*24*3600,
-         "display_name":ask("Instance display name","oracle-free-vps-arm-snag"),
+         "display_name":ask("Instance display name","oracle-free-vps-slot-snag"),
          "ssh_public_key":ask("SSH public key (contents of .pub)"),
          "notifications":{"telegram":True,"discord":False,"webhook":False},
          "targets":[{"region":ask("Region (home region for Always Free)","eu-frankfurt-1"),
@@ -260,7 +260,7 @@ def status(base):
     return out or {"status":"no runs recorded yet"}
 
 def main(argv=None):
-    ap=argparse.ArgumentParser(prog="oracle-free-vps-arm-snag", description=__doc__)
+    ap=argparse.ArgumentParser(prog="oracle-free-vps-slot-snag", description=__doc__)
     ap.add_argument("command",choices=["run","check-config","init","discover","discover-all","dry-run","status","version"])
     ap.add_argument("--config",default="config.json")
     ap.add_argument("--state-dir",default=".")

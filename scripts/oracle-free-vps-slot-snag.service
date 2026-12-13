@@ -1,0 +1,12 @@
+[Unit]
+Description=oracle-free-vps-slot-snag Always Free ARM capacity hunter
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 /opt/oracle-free-vps-slot-snag/oracle_free_vps_slot_snag.py run --config /etc/oracle-free-vps-slot-snag/config.json --state-dir /var/lib/oracle-free-vps-slot-snag
+EnvironmentFile=/etc/oracle-free-vps-slot-snag/env
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/oracle-free-vps-slot-snag
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,7 @@
 import json, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from oracle_free_vps_arm_snag import *
+from oracle_free_vps_slot_snag import *
 
 def cfg(**over):
     c={"shape":FREE_SHAPE,"ocpus":2,"memory_gb":12,"interval_seconds":60,

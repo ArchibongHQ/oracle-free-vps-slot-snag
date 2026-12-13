@@ -1,4 +1,4 @@
-# Oracle Free VPS Arm Snag
+# Oracle free VPS Slot Snag
 
 **Snag Oracle Cloud's free ARM server the moment capacity appears — safely.**
 
@@ -16,7 +16,7 @@ dependency-light Python file with no agent-specific steps.
 
 ## Why this one
 
-| Feature | oracle-free-vps-arm-snag |
+| Feature | oracle-free-vps-slot-snag |
 |---|---|
 | Always-Free guard | **Default refuses** any shape/size above 2 OCPU / 12 GB / 200 GB boot. Paid sizes need *two* explicit opt-ins (config + CLI flag) |
 | Rotation | **Any-slot**: all subscribed regions (default) × multi-AD × multi-image, first success wins — vs single-region grabbers |
@@ -31,19 +31,19 @@ dependency-light Python file with no agent-specific steps.
 ## Quick start
 
 ```bash
-git clone https://github.com/ArchibongHQ/oracle-free-vps-arm-snag.git
-cd oracle-free-vps-arm-snag
+git clone https://github.com/ArchibongHQ/oracle-free-vps-slot-snag.git
+cd oracle-free-vps-slot-snag
 pip install -r requirements.txt        # official OCI SDK, only needed for live runs
 
 export OCI_TENANCY_OCID=... OCI_USER_OCID=... OCI_FINGERPRINT=...
 export OCI_PRIVATE_KEY_PATH=/path/to/oci_api_key.pem   # chmod 600
 
-python3 oracle_free_vps_arm_snag.py discover-all                       # every subscribed region: ADs/subnets/images
-python3 oracle_free_vps_arm_snag.py discover --region eu-frankfurt-1   # or one region
-python3 oracle_free_vps_arm_snag.py init                               # wizard -> config.json
-python3 oracle_free_vps_arm_snag.py check-config
-python3 oracle_free_vps_arm_snag.py dry-run                            # mock, no Oracle calls
-python3 oracle_free_vps_arm_snag.py run                                # hunt for real
+python3 oracle_free_vps_slot_snag.py discover-all                       # every subscribed region: ADs/subnets/images
+python3 oracle_free_vps_slot_snag.py discover --region eu-frankfurt-1   # or one region
+python3 oracle_free_vps_slot_snag.py init                               # wizard -> config.json
+python3 oracle_free_vps_slot_snag.py check-config
+python3 oracle_free_vps_slot_snag.py dry-run                            # mock, no Oracle calls
+python3 oracle_free_vps_slot_snag.py run                                # hunt for real
 ```
 
 No Oracle account yet? Sign up at oracle.com/cloud/free — **your home region
@@ -67,7 +67,7 @@ Set in config (`notifications`) + environment:
 
 - **Docker:** `cp config.example.json state/config.json`, fill it, put env vars
   in `.env`, `docker compose up -d`
-- **systemd:** unit in `scripts/oracle-free-vps-arm-snag.service` (hardened,
+- **systemd:** unit in `scripts/oracle-free-vps-slot-snag.service` (hardened,
   `ProtectSystem=strict`)
 - **Shell/PowerShell:** `scripts/run.sh start|stop|status|logs`,
   `scripts/run.ps1`

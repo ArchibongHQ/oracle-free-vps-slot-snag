@@ -1,4 +1,4 @@
-# AGENTS.md — Oracle Free VPS Arm Snag
+# AGENTS.md — Oracle free VPS Slot Snag
 
 Instructions for any coding agent (Claude, Codex or any other) working in
 this repository or helping a user run the tool. Plain Markdown, standard
@@ -37,9 +37,9 @@ until capacity appears, then stops and notifies. Any available slot wins.
 1. Confirm Oracle Cloud account + home region.
 2. `pip install -r requirements.txt` (official OCI SDK, live runs only).
 3. User sets the env vars above themselves; verify presence, never values.
-4. `python3 oracle_free_vps_arm_snag.py discover-all` to list regions,
+4. `python3 oracle_free_vps_slot_snag.py discover-all` to list regions,
    availability domains, subnets and images.
-5. `python3 oracle_free_vps_arm_snag.py init` (wizard) or copy
+5. `python3 oracle_free_vps_slot_snag.py init` (wizard) or copy
    `config.example.json`; then `check-config`, then `dry-run`.
 6. Run 24/7 via Docker (`docker compose up -d`), the hardened systemd
    unit in `scripts/`, or `scripts/run.sh` / `scripts/run.ps1`.

@@ -1,8 +1,8 @@
 ---
-name: oracle-free-vps-arm-snag
+name: oracle-free-vps-slot-snag
 description: Snag an Oracle Cloud Always Free Ampere A1 ARM instance by retrying the launch API until capacity appears, with Always-Free guards and notifications.
 ---
-# Oracle Free VPS Arm Snag — agent skill
+# Oracle free VPS Slot Snag — agent skill
 
 For Claude, Codex or any coding agent helping a user get a free Oracle
 ARM instance. Agent-agnostic: plain Markdown, standard shell commands,
@@ -14,8 +14,8 @@ no assistant-specific features required. Follow `AGENTS.md` for safety rules.
    in environment variables on the machine that runs the tool:
    OCI_TENANCY_OCID, OCI_USER_OCID, OCI_FINGERPRINT, OCI_PRIVATE_KEY_PATH.
 3. Install: `pip install -r requirements.txt`
-4. Discover OCIDs: `python3 oracle_free_vps_arm_snag.py discover-all`
-5. Configure: `python3 oracle_free_vps_arm_snag.py init` (or copy config.example.json),
+4. Discover OCIDs: `python3 oracle_free_vps_slot_snag.py discover-all`
+5. Configure: `python3 oracle_free_vps_slot_snag.py init` (or copy config.example.json),
    then `check-config`, then `dry-run` before any live run.
 6. Run 24/7 via Docker, systemd, or scripts/run.sh. Notify via Telegram,
    Discord or webhook env vars.
