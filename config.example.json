@@ -1,0 +1,20 @@
+{
+  "shape": "VM.Standard.A1.Flex",
+  "ocpus": 2,
+  "memory_gb": 12,
+  "boot_volume_gb": 50,
+  "interval_seconds": 60,
+  "max_duration_seconds": 604800,
+  "display_name": "oracle-free-vps-slot-snag",
+  "ssh_public_key": "ssh-ed25519 AAAA... replace-with-your-public-key",
+  "notifications": {"telegram": true, "discord": false, "webhook": false},
+  "targets": [
+    {
+      "region": "eu-frankfurt-1",
+      "compartment_id": "ocid1.compartment.oc1..replace",
+      "subnet_id": "ocid1.subnet.oc1..replace",
+      "image_ids": ["ocid1.image.oc1..replace-ubuntu-arm", "ocid1.image.oc1..replace-oracle-linux-arm"],
+      "availability_domains": ["xxxx:EU-FRANKFURT-1-AD-1", "xxxx:EU-FRANKFURT-1-AD-2", "xxxx:EU-FRANKFURT-1-AD-3"]
+    }
+  ]
+}
