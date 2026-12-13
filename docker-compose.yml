@@ -1,0 +1,7 @@
+services:
+  snag:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./state:/state:rw
