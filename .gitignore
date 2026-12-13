@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+config.json
+.env
+*.pem
+result.json
+metrics.jsonl
+notifications.log
+snag.log
+dist/
+.venv/

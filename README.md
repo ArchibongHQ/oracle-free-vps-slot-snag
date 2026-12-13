@@ -1,0 +1,92 @@
+# oracle-arm-snag
+
+**Snag Oracle Cloud's free ARM server the moment capacity appears — safely.**
+
+Oracle's Always Free tier includes an Ampere A1 ARM instance (since June 2026:
+**2 OCPU / 12 GB total**, home region only). In popular regions, creating one
+usually fails with *"Out of host capacity"* — for days. This tool retries the
+launch API on a polite interval, rotating across regions, availability domains
+and images, and notifies you the second one lands.
+
+Use it with Claude, Codex or any coding agent, or run it yourself — it's a
+single dependency-light Python file.
+
+## Why this one
+
+| Feature | oracle-arm-snag |
+|---|---|
+| Always-Free guard | **Default refuses** any shape/size above 2 OCPU / 12 GB / 200 GB boot. Paid sizes need *two* explicit opt-ins (config + CLI flag) |
+| Rotation | Multi-**region** × multi-AD × multi-image round-robin |
+| Error handling | Capacity → retry · 429 → exponential backoff · auth/config → **stop immediately** · unknown → bounded |
+| Notifications | File + Telegram + Discord + generic webhook (tokens via env only) |
+| Setup | `init` wizard, `discover` (lists your ADs/subnets/images), `check-config`, `dry-run` with mock OCI |
+| Observability | `metrics.jsonl` per attempt, `status` command, `result.json` on success |
+| Run anywhere | Linux/macOS/Windows scripts, systemd unit (hardened), Docker + Compose |
+| Secrets | Environment variables only. Never in config, never logged, never in chat |
+| Tests | Mocked-OCI unit suite, no account needed |
+
+## Quick start
+
+```bash
+git clone https://github.com/ArchibongHQ/oracle-arm-snag.git
+cd oracle-arm-snag
+pip install -r requirements.txt        # official OCI SDK, only needed for live runs
+
+export OCI_TENANCY_OCID=... OCI_USER_OCID=... OCI_FINGERPRINT=...
+export OCI_PRIVATE_KEY_PATH=/path/to/oci_api_key.pem   # chmod 600
+
+python3 oracle_arm_snag.py discover --region eu-frankfurt-1   # find your OCIDs
+python3 oracle_arm_snag.py init                               # wizard -> config.json
+python3 oracle_arm_snag.py check-config
+python3 oracle_arm_snag.py dry-run                            # mock, no Oracle calls
+python3 oracle_arm_snag.py run                                # hunt for real
+```
+
+No Oracle account yet? Sign up at oracle.com/cloud/free — **your home region
+choice is permanent**, and Always Free resources only exist there. Pick a
+region with capacity (large regions like Frankfurt tend to free up sooner),
+create an API key under Profile → User Settings → API Keys, and keep the
+private key out of chat, repos and screenshots.
+
+## Notifications
+
+Set in config (`notifications`) + environment:
+
+- Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- Discord: `DISCORD_WEBHOOK_URL`
+- Webhook: `SNAG_WEBHOOK_URL` (receives JSON `{"text": ..., "at": ...}`)
+- File: always, `notifications.log` in the state dir
+
+## Run it 24/7
+
+- **Docker:** `cp config.example.json state/config.json`, fill it, put env vars
+  in `.env`, `docker compose up -d`
+- **systemd:** unit in `scripts/oracle-arm-snag.service` (hardened,
+  `ProtectSystem=strict`)
+- **Shell/PowerShell:** `scripts/run.sh start|stop|status|logs`,
+  `scripts/run.ps1`
+
+## Honest limits
+
+- Capacity is Oracle's to give; no tool can guarantee a slot or a timeframe.
+- Always Free A1 is **2 OCPU / 12 GB total** since June 2026 (older guides say
+  4/24). Exceeding it on a free tenancy can get instances disabled/deleted.
+- Oracle may reclaim instances idle (<20% CPU/network/memory) over 7 days.
+  Run something real on it; this tool deliberately installs no fake load.
+- Poll politely: 60s default, 10s floor enforced, backoff on rate limits.
+- PAYG accounts often get capacity priority; Always Free resources stay free
+  on PAYG, but anything beyond them bills — that's why the guard defaults on.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## Maintainer
+
+Peter Archibong (ArchibongHQ)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
