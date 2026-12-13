@@ -5,7 +5,7 @@
   "boot_volume_gb": 50,
   "interval_seconds": 60,
   "max_duration_seconds": 604800,
-  "display_name": "oracle-arm-snag",
+  "display_name": "oracle-free-vps-arm-snag",
   "ssh_public_key": "ssh-ed25519 AAAA... replace-with-your-public-key",
   "notifications": {"telegram": true, "discord": false, "webhook": false},
   "targets": [
