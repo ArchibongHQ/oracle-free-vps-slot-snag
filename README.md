@@ -1,6 +1,8 @@
 # Oracle free VPS Slot Snag
 
-CLI that retries Oracle Cloud Always Free ARM launches across your configured regions until capacity appears, with a guard that refuses paid sizes by default. Agent-agnostic: works with Claude, Codex or any coding agent.
+**Oracle Free VPS Slot Snag is a command-line tool to help developers waiting for Oracle Cloud free ARM capacity get an instance when a slot opens with polite retries across configured regions and a guard that refuses paid sizes by default.**
+
+Agent-agnostic: works with Claude, Codex or any coding agent.
 
 **Status:** active · v0.1.0 · Python 3.12 (tested) · Linux, macOS and Windows runners included
 
