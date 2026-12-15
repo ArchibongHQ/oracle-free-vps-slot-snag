@@ -2,7 +2,7 @@
 name: oracle-free-vps-slot-snag
 description: Snag an Oracle Cloud Always Free Ampere A1 ARM instance by retrying the launch API until capacity appears, with Always-Free guards and notifications.
 ---
-# Oracle free VPS Slot Snag — agent skill
+# Oracle free VPS Slot Snag: agent skill
 
 For Claude, Codex or any coding agent helping a user get a free Oracle
 ARM instance. Agent-agnostic: plain Markdown, standard shell commands,
@@ -23,4 +23,4 @@ no assistant-specific features required. Follow `AGENTS.md` for safety rules.
    Only use --allow-paid if the user explicitly wants a paid instance and
    understands it bills. Auth errors mean stop and fix, never loop.
 8. After success: remind the user Oracle may reclaim idle instances
-   (<20% use over 7 days) — run a real workload, back up the boot volume.
+   (<20% use over 7 days): run a real workload, back up the boot volume.

@@ -14,7 +14,7 @@ Thanks for helping improve Oracle free VPS Slot Snag.
 - The Always Free guard stays on by default. Paid sizes keep needing both
   opt-ins: `allow_paid` in config **and** `--allow-paid` on the CLI.
 - The polling floor stays at 10 seconds, and rate limits keep backing off.
-- Secrets stay in environment variables only — never in config, code, logs,
+- Secrets stay in environment variables only, never in config, code, logs,
   issues or pull requests. Redact OCIDs, fingerprints and tokens from
   anything you paste.
 - Auth and config errors keep stopping the run immediately.

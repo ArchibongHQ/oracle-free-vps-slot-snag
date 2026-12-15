@@ -23,5 +23,5 @@ private keys, fingerprints or tokens in a report.
 
 Keep your OCI private key private (file mode 600, never in chat, repos or
 screenshots), use a least-privilege API user where practical, and terminate
-any instance you no longer want — this tool launches and stops; it does not
+any instance you no longer want, this tool launches and stops; it does not
 manage the instance afterwards.
