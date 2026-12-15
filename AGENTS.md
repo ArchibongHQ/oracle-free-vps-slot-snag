@@ -1,4 +1,4 @@
-# AGENTS.md — Oracle free VPS Slot Snag
+# AGENTS.md: Oracle free VPS Slot Snag
 
 Instructions for any coding agent (Claude, Codex or any other) working in
 this repository or helping a user run the tool. Plain Markdown, standard
@@ -10,7 +10,7 @@ A single-file Python CLI that retries Oracle Cloud Always Free Ampere A1
 ARM instance launches across regions, availability domains and images
 until capacity appears, then stops and notifies. Any available slot wins.
 
-## Safety rules — never break these
+## Safety rules: never break these
 
 1. **Never ask for secrets in chat.** OCI private keys, fingerprints and
    notification tokens go in environment variables on the machine that
@@ -23,7 +23,7 @@ until capacity appears, then stops and notifies. Any available slot wins.
    matching config opt-in) when the user explicitly wants a paid
    instance and understands it bills.
 3. **Dry-run before live.** Run `check-config` and `dry-run` before any
-   real `run`. Auth/config errors mean stop and fix — never loop on them.
+   real `run`. Auth/config errors mean stop and fix, never loop on them.
 4. **Poll politely.** 60s default interval, 10s floor, backoff on 429.
    Do not lower the floor or parallel-hammer the API.
 5. **Home region is permanent.** Always Free resources exist only in the
